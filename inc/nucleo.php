@@ -92,7 +92,7 @@ function gerar_slug($i) {
 /* "no Centro", mas "na Granja Marileusa" / "na Morada da Colina" */
 function no_bairro($b) {
   $prim = mb_strtolower(strtok($b, ' '));
-  $fem = ['granja', 'vila', 'chácara', 'chácaras', 'morada', 'cidade', 'nova', 'estância', 'fazenda', 'zona'];
+  $fem = ['granja', 'represa', 'vila', 'chácara', 'chácaras', 'morada', 'cidade', 'nova', 'estância', 'fazenda', 'zona'];
   return (in_array($prim, $fem, true) ? 'na ' : 'no ') . $b;
 }
 
