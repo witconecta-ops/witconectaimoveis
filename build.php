@@ -45,17 +45,64 @@ function renderizar($pagina, $caminho, $params = []) {
   if ($html !== '') escrever($caminho === '/404' ? '404.html' : $caminho, $html);
 }
 
-/* Miniatura 640x480 (recorte central) para os cartões da listagem */
-function miniatura($origem, $destino) {
+function abrir_imagem($origem) {
   if (!function_exists('imagecreatetruecolor')) return false;
   $info = @getimagesize($origem);
   if (!$info) return false;
   switch ($info[2]) {
-    case IMAGETYPE_JPEG: $img = @imagecreatefromjpeg($origem); break;
-    case IMAGETYPE_PNG: $img = @imagecreatefrompng($origem); break;
-    case IMAGETYPE_WEBP: $img = function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($origem) : false; break;
-    default: $img = false;
+    case IMAGETYPE_JPEG: return @imagecreatefromjpeg($origem);
+    case IMAGETYPE_PNG: return @imagecreatefrompng($origem);
+    case IMAGETYPE_WEBP: return function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($origem) : false;
   }
+  return false;
+}
+
+/* Marca d'água (assets/marca-dagua.png) no centro da imagem, semitransparente.
+   As fotos originais no repositório continuam sem marca; ela é aplicada só no site gerado. */
+function aplicar_marca($img) {
+  static $marca = null;
+  if ($marca === null) $marca = is_file(RAIZ . '/assets/marca-dagua.png') ? @imagecreatefrompng(RAIZ . '/assets/marca-dagua.png') : false;
+  if (!$marca) return;
+  $w = imagesx($img); $h = imagesy($img); $mw = imagesx($marca); $mh = imagesy($marca);
+  $lw = (int)round(min($w * 0.46, $h * 0.62 * $mw / $mh));
+  $lh = (int)round($lw * $mh / $mw);
+  $tmp = imagecreatetruecolor($lw, $lh);
+  imagealphablending($tmp, false); imagesavealpha($tmp, true);
+  imagecopyresampled($tmp, $marca, 0, 0, 0, 0, $lw, $lh, $mw, $mh);
+  // opacidade de 40%: aumenta o canal alfa de cada pixel
+  for ($y = 0; $y < $lh; $y++) for ($x = 0; $x < $lw; $x++) {
+    $c = imagecolorat($tmp, $x, $y); $a = ($c >> 24) & 127;
+    if ($a >= 127) continue;
+    imagesetpixel($tmp, $x, $y, ($c & 0xFFFFFF) | ((int)round(127 - (127 - $a) * 0.40) << 24));
+  }
+  imagealphablending($img, true);
+  imagecopy($img, $tmp, (int)(($w - $lw) / 2), (int)(($h - $lh) / 2), 0, 0, $lw, $lh);
+  imagedestroy($tmp);
+}
+
+/* Foto do site: no máximo 1920 px de largura, com marca d'água, no mesmo formato do arquivo */
+function foto_com_marca($origem, $destino) {
+  $img = abrir_imagem($origem);
+  if (!$img) return false;
+  $w = imagesx($img); $h = imagesy($img);
+  if ($w > 1920) {
+    $nh = (int)round($h * 1920 / $w);
+    $nova = imagecreatetruecolor(1920, $nh);
+    imagecopyresampled($nova, $img, 0, 0, 0, 0, 1920, $nh, $w, $h);
+    imagedestroy($img); $img = $nova;
+  }
+  aplicar_marca($img);
+  $ext = strtolower(pathinfo($destino, PATHINFO_EXTENSION));
+  if ($ext === 'png') { imagesavealpha($img, true); $ok = imagepng($img, $destino, 6); }
+  elseif ($ext === 'webp' && function_exists('imagewebp')) $ok = imagewebp($img, $destino, 82);
+  else { imageinterlace($img, true); $ok = imagejpeg($img, $destino, 84); }
+  imagedestroy($img);
+  return $ok;
+}
+
+/* Miniatura 640x480 (recorte central) para os cartões da listagem */
+function miniatura($origem, $destino) {
+  $img = abrir_imagem($origem);
   if (!$img) return false;
   $w = imagesx($img); $h = imagesy($img); $tw = 640; $th = 480;
   $esc = max($tw / $w, $th / $h);
@@ -63,6 +110,7 @@ function miniatura($origem, $destino) {
   $mini = imagecreatetruecolor($tw, $th);
   imagefill($mini, 0, 0, imagecolorallocate($mini, 255, 255, 255));
   imagecopyresampled($mini, $img, 0, 0, (int)(($w - $cw) / 2), (int)(($h - $ch) / 2), $tw, $th, $cw, $ch);
+  aplicar_marca($mini);
   @mkdir(dirname($destino), 0755, true);
   $ok = imagejpeg($mini, $destino, 78);
   imagedestroy($img); imagedestroy($mini);
@@ -76,6 +124,7 @@ copiar_pasta(RAIZ . '/assets', "$SAIDA/assets");
 copiar_pasta(RAIZ . '/fotos', "$SAIDA/fotos");
 $n_mini = 0;
 foreach (glob(RAIZ . '/fotos/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}', GLOB_BRACE) ?: [] as $foto) {
+  foto_com_marca($foto, "$SAIDA/fotos/" . basename($foto));
   if (miniatura($foto, $SAIDA . miniatura_de('/fotos/' . basename($foto)))) $n_mini++;
 }
 
