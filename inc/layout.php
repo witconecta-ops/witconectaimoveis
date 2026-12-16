@@ -125,7 +125,7 @@ function card_imovel($i) {
   <article class="card" data-fin="<?= e($i['finalidade']) ?>" data-tipo="<?= e(slugify($i['tipo'])) ?>" data-bairro="<?= e(slugify($i['bairro'])) ?>"
     data-quartos="<?= (int)$i['quartos'] ?>" data-vagas="<?= (int)$i['vagas'] ?>" data-preco="<?= (float)$i['preco'] ?>" data-area="<?= (float)area_principal($i) ?>"
     data-data="<?= e($i['criado']) ?>" data-destaque="<?= !empty($i['destaque']) ? 1 : 0 ?>" data-carac="<?= e(implode('|', $i['caracteristicas'])) ?>"
-    data-texto="<?= e(mb_strtolower(implode(' ', [$i['codigo'], titulo_imovel($i), $i['tipo'], $i['bairro'], $i['condominio'], resumo($i['descricao'], 400)]))) ?>">
+    data-texto="<?= e(mb_strtolower(implode(' ', [$i['codigo'], titulo_imovel($i), $i['tipo'], $i['bairro'], $i['condominio'], $i['cidade'], resumo($i['descricao'], 400)]))) ?>">
     <a class="card-foto" href="<?= e(url_imovel($i)) ?>">
       <?php if ($c): ?><img src="<?= e(url_foto($i, $c, true)) ?>" alt="<?= e(alt_foto($i, 1)) ?>" loading="lazy" width="640" height="480">
       <?php else: ?><span class="sem-foto">Fotos em breve</span><?php endif; ?>

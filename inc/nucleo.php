@@ -101,6 +101,7 @@ function titulo_automatico($i) {
   if ((int)$i['quartos'] > 0) $t .= ' com ' . (int)$i['quartos'] . ' ' . plural((int)$i['quartos'], 'quarto', 'quartos');
   $t .= $i['finalidade'] === 'aluguel' ? ' para alugar' : ' à venda';
   if ($i['bairro']) $t .= ' ' . no_bairro($i['bairro']);
+  elseif ($i['cidade'] && $i['cidade'] !== cfg('cidade')) $t .= ' em ' . $i['cidade'];
   return $t;
 }
 function titulo_imovel($i) { return trim($i['titulo']) !== '' ? $i['titulo'] : titulo_automatico($i); }
@@ -128,6 +129,7 @@ function normalizar_imovel($d, $arquivo) {
     'endereco' => trim((string)($d['endereco'] ?? '')),
     'mostrar_endereco' => !empty($d['mostrar_endereco']),
     'cidade' => trim((string)($d['cidade'] ?? '')) ?: cfg('cidade'),
+    'uf' => strtoupper(trim((string)($d['uf'] ?? ''))) ?: cfg('uf'),
     'preco' => (float)numero($d['preco'] ?? 0),
     'mostrar_preco' => !array_key_exists('mostrar_preco', $d) || !empty($d['mostrar_preco']),
     'condominio_valor' => (float)numero($d['condominio_valor'] ?? 0),
