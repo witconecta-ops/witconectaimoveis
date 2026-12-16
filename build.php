@@ -216,7 +216,7 @@ $painel = [
       ['name' => 'mostrar_preco', 'label' => 'Mostrar o valor no site', 'widget' => 'boolean', 'default' => true, 'required' => false],
       $num('condominio_valor', 'Condomínio (R$ por mês)', 'float'),
       $num('iptu', 'IPTU (R$ por ano)', 'float'),
-      $num('area_construida', 'Área construída (m²)', 'float'),
+      $num('area_construida', 'Área construída ou privativa (m²)', 'float', ['hint' => 'Em apartamento, coloque a área privativa.']),
       $num('area_total', 'Área do terreno ou total (m²)', 'float'),
       $num('quartos', 'Quartos'), $num('suites', 'Suítes'), $num('banheiros', 'Banheiros'), $num('vagas', 'Vagas de garagem'),
       ['name' => 'caracteristicas', 'label' => 'Características', 'widget' => 'select', 'multiple' => true, 'required' => false, 'options' => $opcoes(cfg('caracteristicas'))],

@@ -5,6 +5,7 @@ if (!$i) { fwrite(STDERR, "imóvel não encontrado\n"); exit(1); }
 $titulo = titulo_imovel($i);
 $link = url_absoluta('imovel/' . $i['slug'] . '/');
 $fotos = $i['fotos'];
+$em_predio = in_array($i['tipo'], ['Apartamento', 'Cobertura', 'Sala comercial'], true);
 $area_c = (float)$i['area_construida']; $area_t = (float)$i['area_total'];
 $fmt_area = function ($v) { return rtrim(rtrim(number_format((float)$v, 2, ',', '.'), '0'), ','); };
 $fechado = in_array($i['status'], ['vendido', 'alugado'], true);
@@ -77,8 +78,8 @@ migalhas(array_filter([
     <div class="imovel-layout">
       <div class="imovel-principal">
         <ul class="specs">
-          <?php if ($area_c > 0): ?><li><b><?= $fmt_area($area_c) ?> m²</b><span>Área construída</span></li><?php endif; ?>
-          <?php if ($area_t > 0): ?><li><b><?= $fmt_area($area_t) ?> m²</b><span><?= $area_c > 0 ? 'Área do terreno' : 'Área total' ?></span></li><?php endif; ?>
+          <?php if ($area_c > 0): ?><li><b><?= $fmt_area($area_c) ?> m²</b><span><?= $em_predio ? 'Área privativa' : 'Área construída' ?></span></li><?php endif; ?>
+          <?php if ($area_t > 0): ?><li><b><?= $fmt_area($area_t) ?> m²</b><span><?= ($area_c > 0 && !$em_predio) ? 'Área do terreno' : 'Área total' ?></span></li><?php endif; ?>
           <?php if ($i['quartos'] > 0): ?><li><b><?= (int)$i['quartos'] ?></b><span><?= plural($i['quartos'], 'Quarto', 'Quartos') ?></span></li><?php endif; ?>
           <?php if ($i['suites'] > 0): ?><li><b><?= (int)$i['suites'] ?></b><span><?= plural($i['suites'], 'Suíte', 'Suítes') ?></span></li><?php endif; ?>
           <?php if ($i['banheiros'] > 0): ?><li><b><?= (int)$i['banheiros'] ?></b><span><?= plural($i['banheiros'], 'Banheiro', 'Banheiros') ?></span></li><?php endif; ?>
