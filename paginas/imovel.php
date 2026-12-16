@@ -5,6 +5,9 @@ if (!$i) { fwrite(STDERR, "imóvel não encontrado\n"); exit(1); }
 $titulo = titulo_imovel($i);
 $link = url_absoluta('imovel/' . $i['slug'] . '/');
 $fotos = $i['fotos'];
+// Vídeo: arquivo próprio em /videos/ (mp4) ou link do YouTube
+$video_arquivo = preg_match('~^/?videos/[\\w.-]+\\.(mp4|webm)$~i', $i['video']) ? '/' . ltrim($i['video'], '/') : '';
+$video_yt = !$video_arquivo && $i['video'] && preg_match('~(?:youtu\\.be/|v=|shorts/|embed/)([\\w-]{11})~', $i['video'], $yt) ? $yt[1] : '';
 $em_predio = in_array($i['tipo'], ['Apartamento', 'Cobertura', 'Sala comercial'], true);
 $area_c = (float)$i['area_construida']; $area_t = (float)$i['area_total'];
 $fmt_area = function ($v) { return rtrim(rtrim(number_format((float)$v, 2, ',', '.'), '0'), ','); };
@@ -71,6 +74,7 @@ migalhas(array_filter([
           <?php if ($n === 4 && count($fotos) > 5): ?><span class="galeria-mais">+<?= count($fotos) - 5 ?> fotos</span><?php endif; ?>
         </a>
       <?php endforeach; ?>
+      <?php if ($video_arquivo || $video_yt): ?><button type="button" class="galeria-video" onclick="document.getElementById('video').scrollIntoView({behavior:'smooth'})">&#9654; Ver vídeo</button><?php endif; ?>
       <?php if ($fechado): ?><span class="selo selo-fechado selo-grande"><?= e(rotulo_status($i['status'])) ?></span><?php endif; ?>
     </div>
     <script type="application/json" id="fotos-json"><?= json_encode(array_map(function ($f, $n) use ($i) { return ['src' => url_foto($i, $f), 'alt' => $f['legenda'] ?: alt_foto($i, $n + 1)]; }, $fotos, array_keys($fotos)), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
@@ -97,9 +101,13 @@ migalhas(array_filter([
         </section>
         <?php endif; ?>
 
-        <?php if ($i['video'] && preg_match('~(?:youtu\.be/|v=|shorts/|embed/)([\w-]{11})~', $i['video'], $yt)): ?>
-        <section class="bloco"><h2>Vídeo</h2>
-          <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/<?= e($yt[1]) ?>" title="Vídeo do imóvel" loading="lazy" allowfullscreen></iframe></div>
+        <?php if ($video_arquivo): ?>
+        <section class="bloco" id="video"><h2>Vídeo</h2>
+          <div class="video"><video src="<?= e(url(ltrim($video_arquivo, '/'))) ?>" controls preload="metadata" playsinline<?= $fotos ? ' poster="' . e(url_foto($i, $fotos[0])) . '"' : '' ?>></video></div>
+        </section>
+        <?php elseif ($video_yt): ?>
+        <section class="bloco" id="video"><h2>Vídeo</h2>
+          <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/<?= e($video_yt) ?>" title="Vídeo do imóvel" loading="lazy" allowfullscreen></iframe></div>
         </section>
         <?php endif; ?>
 

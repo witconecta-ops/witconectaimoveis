@@ -271,3 +271,7 @@ fieldset{border:0;padding:0;margin:0}
 .form-caixa { border-top: 0; padding-top: 0; }
 .caixa-ou { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--linha); }
 .texto-centro [data-mais] { margin-top: 8px; }
+.galeria .galeria-video{position:absolute;left:14px;bottom:14px;z-index:2;background:rgba(11,31,58,.85);color:#fff;border:0;cursor:pointer;padding:9px 16px;border-radius:999px;font:600 14px var(--sans)}
+.galeria .galeria-video:hover{background:var(--ouro);color:var(--navy)}
+.video video{position:absolute;inset:0;width:100%;height:100%;display:block;background:#000}
+#video{scroll-margin-top:96px}

@@ -122,6 +122,7 @@ apagar_pasta($SAIDA);
 mkdir($SAIDA, 0755, true);
 copiar_pasta(RAIZ . '/assets', "$SAIDA/assets");
 copiar_pasta(RAIZ . '/fotos', "$SAIDA/fotos");
+if (is_dir(RAIZ . '/videos')) copiar_pasta(RAIZ . '/videos', "$SAIDA/videos");
 $n_mini = 0;
 foreach (glob(RAIZ . '/fotos/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}', GLOB_BRACE) ?: [] as $foto) {
   foto_com_marca($foto, "$SAIDA/fotos/" . basename($foto));
@@ -224,7 +225,7 @@ $painel = [
         'hint' => 'Escreva como você apresentaria o imóvel. Linhas que começam com "- " viram uma lista.'],
       ['name' => 'fotos', 'label' => 'Fotos', 'widget' => 'image', 'multiple' => true, 'required' => false,
         'hint' => 'Arraste várias fotos de uma vez. A primeira é a capa; arraste para mudar a ordem.'],
-      ['name' => 'video', 'label' => 'Vídeo do YouTube (link, opcional)', 'widget' => 'string', 'required' => false],
+      ['name' => 'video', 'label' => 'Vídeo (opcional)', 'widget' => 'string', 'required' => false, 'hint' => 'Cole o link do YouTube, ou o caminho de um vídeo da pasta videos do site (ex.: /videos/nome.mp4).'],
       ['name' => 'endereco', 'label' => 'Endereço (opcional)', 'widget' => 'string', 'required' => false,
         'hint' => 'Só aparece no site se você marcar a opção abaixo. Sem ela, o mapa mostra só o bairro.'],
       ['name' => 'mostrar_endereco', 'label' => 'Mostrar o endereço exato no site', 'widget' => 'boolean', 'default' => false, 'required' => false],
