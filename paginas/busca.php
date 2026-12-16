@@ -13,7 +13,7 @@ $total = count($res);
 $cidade = cfg('cidade');
 $sujeito = $f['tipo'] ? plural_tipo($f['tipo']) : 'Imóveis';
 $acao = $f['finalidade'] === 'aluguel' ? ' para alugar' : ($f['finalidade'] === 'venda' ? ' à venda' : '');
-$onde = $f['bairro'] ? ' no ' . $f['bairro'] . ', ' . $cidade : ' em ' . $cidade;
+$onde = $f['bairro'] ? ' ' . no_bairro($f['bairro']) . ', ' . $cidade : ' em ' . $cidade;
 $h1 = $sujeito . $acao . $onde;
 
 if ($f['bairro']) $base = 'bairro/' . slugify($f['bairro']) . '/';

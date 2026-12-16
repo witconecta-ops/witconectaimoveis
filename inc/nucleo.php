@@ -89,11 +89,18 @@ function gerar_slug($i) {
   $partes[] = $i['codigo'];
   return slugify(implode(' ', $partes));
 }
+/* "no Centro", mas "na Granja Marileusa" / "na Morada da Colina" */
+function no_bairro($b) {
+  $prim = mb_strtolower(strtok($b, ' '));
+  $fem = ['granja', 'vila', 'chácara', 'chácaras', 'morada', 'cidade', 'nova', 'estância', 'fazenda', 'zona'];
+  return (in_array($prim, $fem, true) ? 'na ' : 'no ') . $b;
+}
+
 function titulo_automatico($i) {
   $t = $i['tipo'];
   if ((int)$i['quartos'] > 0) $t .= ' com ' . (int)$i['quartos'] . ' ' . plural((int)$i['quartos'], 'quarto', 'quartos');
   $t .= $i['finalidade'] === 'aluguel' ? ' para alugar' : ' à venda';
-  if ($i['bairro']) $t .= ' no ' . $i['bairro'];
+  if ($i['bairro']) $t .= ' ' . no_bairro($i['bairro']);
   return $t;
 }
 function titulo_imovel($i) { return trim($i['titulo']) !== '' ? $i['titulo'] : titulo_automatico($i); }

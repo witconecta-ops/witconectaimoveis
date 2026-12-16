@@ -94,7 +94,7 @@ function rodape() {
   <div>
     <p class="rodape-titulo">Bairros</p>
     <?php foreach (array_slice(array_keys(bairros_em_uso()), 0, 8) as $b): ?>
-      <a href="<?= e(url('bairro/' . slugify($b) . '/')) ?>">Imóveis no <?= e($b) ?></a>
+      <a href="<?= e(url('bairro/' . slugify($b) . '/')) ?>">Imóveis <?= e(no_bairro($b)) ?></a>
     <?php endforeach; ?>
     <a href="<?= e(url('anuncie-seu-imovel/')) ?>">Anuncie seu imóvel</a>
   </div>
