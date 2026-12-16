@@ -10,7 +10,8 @@ $area_c = (float)$i['area_construida']; $area_t = (float)$i['area_total'];
 $fmt_area = function ($v) { return rtrim(rtrim(number_format((float)$v, 2, ',', '.'), '0'), ','); };
 $fechado = in_array($i['status'], ['vendido', 'alugado'], true);
 $msg_whats = 'Olá! Tenho interesse no imóvel ' . $i['codigo'] . ' (' . $titulo . '). ' . $link;
-$local = $i['mostrar_endereco'] && $i['endereco'] ? $i['endereco'] . ', ' . $i['bairro'] . ', ' . $i['cidade'] . ' - ' . cfg('uf') : ($i['condominio'] ? $i['condominio'] . ', ' : '') . $i['bairro'] . ', ' . $i['cidade'] . ' - ' . cfg('uf');
+$partes_local = $i['mostrar_endereco'] && $i['endereco'] ? [$i['endereco'], $i['bairro']] : [$i['condominio'], $i['bairro']];
+$local = implode(', ', array_filter(array_merge($partes_local, [$i['cidade'] . ' - ' . cfg('uf')]), 'strlen'));
 
 // Dados estruturados (schema.org) para o Google entender o anúncio
 $residencia = in_array($i['tipo'], ['Apartamento', 'Cobertura'], true) ? 'Apartment' : (preg_match('/^Casa/u', $i['tipo']) ? 'SingleFamilyResidence' : 'Place');
@@ -104,7 +105,7 @@ migalhas(array_filter([
 
         <section class="bloco"><h2>Localização</h2>
           <p class="imovel-local"><?= e($local) ?><?= !$i['mostrar_endereco'] ? ' (localização aproximada)' : '' ?></p>
-          <div class="mapa"><iframe src="https://maps.google.com/maps?q=<?= rawurlencode($i['mostrar_endereco'] && $i['endereco'] ? $local : $i['bairro'] . ', ' . $i['cidade'] . ' - ' . cfg('uf')) ?>&z=<?= $i['mostrar_endereco'] ? 16 : 14 ?>&output=embed" title="Mapa da região do imóvel" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+          <div class="mapa"><iframe src="https://maps.google.com/maps?q=<?= rawurlencode($i['mostrar_endereco'] && $i['endereco'] ? $local : implode(', ', array_filter([$i['bairro'] ?: $i['condominio'], $i['cidade'] . ' - ' . cfg('uf')], 'strlen'))) ?>&z=<?= $i['mostrar_endereco'] ? 16 : 14 ?>&output=embed" title="Mapa da região do imóvel" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
         </section>
       </div>
 

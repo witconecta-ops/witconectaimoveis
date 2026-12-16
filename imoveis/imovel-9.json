@@ -1,0 +1,33 @@
+{
+  "numero": 9,
+  "status": "ativo",
+  "destaque": true,
+  "finalidade": "venda",
+  "tipo": "Lote em condomínio",
+  "bairro": "",
+  "condominio": "Reserva do Lago",
+  "titulo": "Terreno de 782 m² à venda no condomínio Reserva do Lago",
+  "preco": 1350000,
+  "mostrar_preco": true,
+  "condominio_valor": 0,
+  "iptu": 0,
+  "area_construida": 0,
+  "area_total": 782.86,
+  "quartos": 0,
+  "suites": 0,
+  "banheiros": 0,
+  "vagas": 0,
+  "caracteristicas": [],
+  "descricao": "Terreno de 782,86 m² na Quadra 02 do condomínio Reserva do Lago, com vista para o lago e pronto para receber o seu projeto.\n\nO lote:\n- 782,86 m²\n- Escriturado e averbado\n- Projeto de casa incluso, pensado para o terreno\n- Quadra 02, com privacidade e boa topografia\n\nO condomínio tem segurança 24 horas e contato direto com a natureza.\n\nFale comigo para agendar uma visita.",
+  "fotos": [
+    "/fotos/terreno-reserva-do-lago-wit-0009-01.jpg",
+    "/fotos/terreno-reserva-do-lago-wit-0009-02.jpg",
+    "/fotos/terreno-reserva-do-lago-wit-0009-03.jpg",
+    "/fotos/terreno-reserva-do-lago-wit-0009-04.jpg",
+    "/fotos/terreno-reserva-do-lago-wit-0009-05.jpg"
+  ],
+  "video": "",
+  "endereco": "",
+  "mostrar_endereco": false,
+  "data": "2026-12-16T21:00"
+}
